@@ -1,0 +1,98 @@
+{% extends "layout.html" %}
+
+{% block title %}Minhas Tarefas{% endblock %}
+
+{% block content %}
+{% set total = concluidas + pendentes %}
+{% set percentual = ((concluidas / total) * 100) | round | int if total > 0 else 0 %}
+
+<section class="painel-desempenho">
+    <div class="anel-wrapper">
+        <canvas id="graficoDesempenho" width="128" height="128"></canvas>
+        <div class="anel-numero">{{ percentual }}%</div>
+    </div>
+    <div class="painel-texto">
+        <h2>Meu desempenho</h2>
+        {% if total > 0 %}
+            <p>{{ concluidas }} de {{ total }} tarefas concluídas</p>
+        {% else %}
+            <p>Nenhuma tarefa cadastrada ainda</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="lista-tarefas">
+    <h3>Pendentes</h3>
+    {% set pendentes_lista = tarefas | selectattr("status", "equalto", "Pendente") | list %}
+    {% if pendentes_lista %}
+        {% for t in pendentes_lista %}
+            <div class="tarefa">
+                <form action="{{ url_for('concluir_tarefa', id=t.id) }}" method="POST">
+                    <button type="submit" class="check-btn" aria-label="Marcar '{{ t.titulo }}' como concluída">✓</button>
+                </form>
+                <div class="tarefa-conteudo">
+                    <div class="tarefa-titulo">{{ t.titulo }}</div>
+                    {% if t.descricao %}
+                        <div class="tarefa-descricao">{{ t.descricao }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="vazio">Nenhuma tarefa pendente 🎉</p>
+    {% endif %}
+</section>
+
+<section class="lista-tarefas">
+    <h3>Concluídas</h3>
+    {% set concluidas_lista = tarefas | selectattr("status", "equalto", "Concluido") | list %}
+    {% if concluidas_lista %}
+        {% for t in concluidas_lista %}
+            <div class="tarefa">
+                <span class="selo-concluida" aria-hidden="true">✓</span>
+                <div class="tarefa-conteudo">
+                    <div class="tarefa-titulo feita">{{ t.titulo }}</div>
+                    {% if t.descricao %}
+                        <div class="tarefa-descricao">{{ t.descricao }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="vazio">Nenhuma tarefa concluída ainda</p>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const concluidas = {{ concluidas }};
+    const pendentes = {{ pendentes }};
+    const estilo = getComputedStyle(document.documentElement);
+
+    const ctx = document.getElementById('graficoDesempenho');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Concluídas', 'Pendentes'],
+            datasets: [{
+                data: [concluidas, pendentes || (concluidas === 0 ? 1 : 0)],
+                backgroundColor: [
+                    estilo.getPropertyValue('--concluida').trim(),
+                    estilo.getPropertyValue('--pendente-bg').trim()
+                ],
+                borderWidth: 0,
+                cutout: '78%'
+            }]
+        },
+        options: {
+            responsive: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: concluidas + pendentes > 0 }
+            }
+        }
+    });
+</script>
+{% endblock %}

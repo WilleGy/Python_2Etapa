@@ -1,0 +1,440 @@
+/* ============================================
+   DESIGN SYSTEM — "Checklist de Planner"
+   Paleta fria neutra + âmbar (pendente) + esmeralda (concluído)
+   Tema claro/escuro via [data-theme] no <html>
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #F1F3F6;
+    --bg-dot: #DCE1E8;
+    --surface: #FFFFFF;
+    --surface-muted: #F7F8FA;
+    --border: #E3E7EC;
+    --ink: #14181C;
+    --ink-soft: #5B6472;
+    --accent: #4A47E0;
+    --accent-ink: #FFFFFF;
+    --pendente: #F5A524;
+    --pendente-bg: #FEF3DD;
+    --concluida: #16A34A;
+    --concluida-bg: #E4F6EA;
+    --perigo: #E5484D;
+    --sombra: 0 1px 2px rgba(20, 24, 28, 0.04), 0 8px 24px rgba(20, 24, 28, 0.06);
+    --radius: 14px;
+}
+
+:root[data-theme="dark"] {
+    --bg: #10131A;
+    --bg-dot: #1D2230;
+    --surface: #171B24;
+    --surface-muted: #1D212B;
+    --border: #2A3040;
+    --ink: #ECEFF4;
+    --ink-soft: #99A2B3;
+    --accent: #8B87FF;
+    --accent-ink: #10131A;
+    --pendente: #FFC24B;
+    --pendente-bg: #2E2610;
+    --concluida: #3DD68C;
+    --concluida-bg: #10281B;
+    --perigo: #F2777A;
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    color-scheme: light;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    transition: background-color 0.25s ease, color 0.25s ease;
+    min-height: 100vh;
+}
+
+h1, h2, h3, .logo {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Topbar ---------- */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.topbar .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 1.25em;
+}
+
+.logo .check-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.8em;
+}
+
+.topbar-direita {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.topbar nav {
+    display: flex;
+    gap: 4px;
+}
+
+.topbar nav a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 0.92em;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.topbar nav a:hover {
+    background: var(--surface-muted);
+    color: var(--ink);
+}
+
+/* ---------- Theme toggle (switch) ---------- */
+
+#btn-tema {
+    position: relative;
+    width: 52px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+#btn-tema .polegar {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: transform 0.2s ease;
+}
+
+:root[data-theme="dark"] #btn-tema .polegar {
+    transform: translateX(24px);
+}
+
+/* ---------- Layout ---------- */
+
+.container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+}
+
+.flashes {
+    list-style: none;
+    max-width: 760px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+}
+
+.flashes li {
+    background: var(--pendente-bg);
+    color: var(--ink);
+    border: 1px solid var(--pendente);
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.92em;
+}
+
+/* ---------- Forms (login/cadastro/criar tarefa) ---------- */
+
+.form-card {
+    max-width: 380px;
+    margin: 48px auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--sombra);
+}
+
+.form-card h2 {
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 1.5em;
+}
+
+.campo {
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo label {
+    font-size: 0.85em;
+    font-weight: 500;
+    color: var(--ink-soft);
+}
+
+input, textarea {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.95em;
+    background: var(--surface-muted);
+    color: var(--ink);
+    font-family: inherit;
+}
+
+input:focus, textarea:focus, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 0.95em;
+    font-weight: 600;
+    font-family: inherit;
+    width: 100%;
+}
+
+button:hover {
+    filter: brightness(1.08);
+}
+
+.link-secundario {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 0.88em;
+    color: var(--ink-soft);
+}
+
+.link-secundario a {
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.link-secundario a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Painel de desempenho (assinatura visual) ---------- */
+
+.painel-desempenho {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--sombra);
+    margin-bottom: 32px;
+}
+
+.anel-wrapper {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    flex-shrink: 0;
+}
+
+.anel-numero {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-size: 1.7em;
+    font-weight: 600;
+}
+
+.painel-texto p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95em;
+}
+
+.painel-texto h2 {
+    margin: 0 0 4px;
+}
+
+/* ---------- Listas de tarefas ---------- */
+
+section.lista-tarefas {
+    margin-bottom: 32px;
+}
+
+section.lista-tarefas > h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.05em;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.8em;
+}
+
+.tarefa {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+}
+
+.tarefa-conteudo {
+    flex: 1;
+    min-width: 0;
+}
+
+.tarefa-titulo {
+    font-weight: 600;
+    font-size: 0.98em;
+}
+
+.tarefa-titulo.feita {
+    text-decoration: line-through;
+    color: var(--ink-soft);
+    font-weight: 500;
+}
+
+.tarefa-descricao {
+    color: var(--ink-soft);
+    font-size: 0.87em;
+    margin-top: 2px;
+}
+
+.check-btn {
+    all: unset;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--pendente);
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.check-btn:hover {
+    background: var(--pendente-bg);
+    transform: scale(1.06);
+}
+
+.selo-concluida {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--concluida-bg);
+    border: 2px solid var(--concluida);
+    color: var(--concluida);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9em;
+}
+
+.vazio {
+    color: var(--ink-soft);
+    font-style: italic;
+    font-size: 0.92em;
+    background: var(--surface-muted);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+}
+
+/* ---------- Utilitários ---------- */
+
+.btn-tema-topo {
+    display: flex;
+    align-items: center;
+}
+
+@media (max-width: 480px) {
+    .topbar {
+        padding: 14px 16px;
+    }
+    .topbar nav a {
+        padding: 6px 8px;
+        font-size: 0.85em;
+    }
+    .painel-desempenho {
+        flex-direction: column;
+        text-align: center;
+    }
+}

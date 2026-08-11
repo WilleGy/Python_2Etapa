@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Minhas Tarefas{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        // Aplica o tema salvo ANTES do body renderizar, pra não piscar claro -> escuro
+        (function () {
+            const salvo = localStorage.getItem('tema');
+            const prefereEscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const tema = salvo || (prefereEscuro ? 'escuro' : 'claro');
+            if (tema === 'escuro') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+</head>
+<body>
+    <header class="topbar">
+        <a href="{{ url_for('home') }}" class="logo">
+            <span class="check-icon">✓</span> Minhas Tarefas
+        </a>
+        <div class="topbar-direita">
+            {% if session.get('usuario_id') %}
+                <nav>
+                    <a href="{{ url_for('home') }}">Início</a>
+                    <a href="{{ url_for('criar_tarefas') }}">Nova tarefa</a>
+                    <a href="/logout">Sair</a>
+                </nav>
+            {% endif %}
+            <button id="btn-tema" type="button" aria-label="Alternar tema claro/escuro" aria-pressed="false">
+                <span class="polegar" aria-hidden="true">🌙</span>
+            </button>
+        </div>
+    </header>
+
+    {% with mensagens = get_flashed_messages() %}
+        {% if mensagens %}
+            <ul class="flashes">
+                {% for m in mensagens %}
+                    <li>{{ m }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        const btnTema = document.getElementById('btn-tema');
+        const polegar = btnTema.querySelector('.polegar');
+
+        function estaEscuro() {
+            return document.documentElement.getAttribute('data-theme') === 'dark';
+        }
+
+        function atualizarBotao() {
+            const escuro = estaEscuro();
+            polegar.textContent = escuro ? '☀️' : '🌙';
+            btnTema.setAttribute('aria-pressed', String(escuro));
+        }
+
+        btnTema.addEventListener('click', () => {
+            if (estaEscuro()) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('tema', 'claro');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('tema', 'escuro');
+            }
+            atualizarBotao();
+        });
+
+        atualizarBotao();
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
